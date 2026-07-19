@@ -22,7 +22,6 @@ export interface IVideo {
     width?: number;
     quality?: number;
   };
-  strictPopulate?: boolean;
 }
 
 const videoSchema = new Schema<IVideo>(
@@ -58,8 +57,10 @@ const videoSchema = new Schema<IVideo>(
       quality: { type: Number, min: 1, max: 100 },
     },
   },
-  { timestamps: true, strictPopulate: false }
+  { timestamps: true }
 );
+
+videoSchema.set("strictPopulate" as keyof mongoose.SchemaOptions, false);
 
 // Delete cached model to ensure schema options are applied
 if (models?.Video) {

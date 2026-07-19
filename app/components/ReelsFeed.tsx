@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { IVideo } from "@/models/Video";
 import ReelPlayer from "./ReelPlayer";
 import VideoOverlay from "./VideoOverlay";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface ReelsFeedProps {
@@ -195,4 +196,3 @@ export default function ReelsFeed({ initialVideos = [] }: ReelsFeedProps) {
     </div>
   );
 }
-

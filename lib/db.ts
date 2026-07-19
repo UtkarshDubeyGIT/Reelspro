@@ -1,11 +1,5 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URL as string;
-
-if (!MONGODB_URI){
-    throw new Error("Please define mongodb uri in env file");
-}
-
 let cached = global.mongoose;
 
 if(!cached){
@@ -13,6 +7,12 @@ if(!cached){
 }
 
 export async function connectToDatabase() { 
+    const MONGODB_URI = process.env.MONGODB_URL;
+
+    if (!MONGODB_URI){
+        throw new Error("Please define mongodb uri in env file");
+    }
+
     if(cached.conn){
         return cached.conn;
     };

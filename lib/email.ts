@@ -1,11 +1,17 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function sendVerificationEmail(
   email: string,
   verificationToken: string
 ) {
+  const resendApiKey = process.env.RESEND_API_KEY;
+
+  if (!resendApiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const resend = new Resend(resendApiKey);
+
   // Determine the base URL - prioritize custom domain, then production URLs
   // APP_URL takes highest priority (for custom domains like dubey.tech)
   let baseUrl = process.env.APP_URL || process.env.NEXTAUTH_URL;
