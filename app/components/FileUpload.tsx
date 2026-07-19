@@ -10,7 +10,7 @@ interface FileUploadProps {
   onSuccess: (res: IKUploadResponse & { duration?: number; aspectRatio?: string }) => void;
   onProgress?: (progress: number) => void;
   fileType?: "image" | "video";
-  onVideoMetadata?: (metadata: { duration: number; aspectRatio: string }) => void;
+  onVideoMetadata?: (metadata: { duration: number; aspectRatio: string } | null) => void;
 }
 
 export default function FileUpload({
@@ -85,8 +85,10 @@ export default function FileUpload({
     });
   };
 
-  const validateFile = async (file: File) => {
+  const validateFile = (file: File): boolean => {
     if (fileType === "video") {
+      onVideoMetadata?.(null);
+
       if (!file.type.startsWith("video/")) {
         setError("Please upload a video file");
         return false;
@@ -96,21 +98,21 @@ export default function FileUpload({
         return false;
       }
 
-      // Validate video metadata
       setValidating(true);
-      try {
-        const metadata = await validateVideoMetadata(file);
-        if (onVideoMetadata) {
-          onVideoMetadata(metadata);
-        }
-        setValidating(false);
-        return true;
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Video validation failed";
-        setError(errorMessage);
-        setValidating(false);
-        return false;
-      }
+      validateVideoMetadata(file)
+        .then((metadata) => {
+          onVideoMetadata?.(metadata);
+          setError(null);
+        })
+        .catch((err) => {
+          const errorMessage = err instanceof Error ? err.message : "Video validation failed";
+          setError(errorMessage);
+        })
+        .finally(() => {
+          setValidating(false);
+        });
+
+      return true;
     }
 
     const validTypes = ["image/jpeg", "image/png", "image/webp"];
